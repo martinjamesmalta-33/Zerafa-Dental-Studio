@@ -63,13 +63,13 @@ document.addEventListener('DOMContentLoaded',()=>{
 },{once:true});
 
 // "More info" opens the full details of one treatment in the side panel.
-const filmButton='<div class="action-row care-film"><a class="pill light" href="'+studioBase+'dental-checkup.html">Watch the check-up film</a></div>';
+// Check-ups link straight to the film instead.
 document.addEventListener('click',event=>{
  const button=event.target.closest('[data-care]');
  if(!button)return;
  const i=+button.dataset.care, item=treatments[i];
  drawer.classList.remove('from-preview');
- panel('Treatments','<h2 id="drawer-heading">'+item.title+'</h2>'+(i===0?filmButton:'')+storySections(item.steps)+
+ panel('Treatments','<h2 id="drawer-heading">'+item.title+'</h2>'+storySections(item.steps)+
   '<div class="action-row"><button data-open="booking" data-visit="'+i+'" class="pill primary">'+icon('calendar')+'Request a visit</button></div>'+
   (item.guide!==undefined?'<button class="next-story" data-guide="'+item.guide+'"><span><span class="eyebrow">Related guide</span>'+guides[item.guide].title+'</span>'+icon('book')+'</button>':''));
 });
