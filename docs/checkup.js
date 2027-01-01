@@ -622,92 +622,130 @@ const STAGES = [
     else goToScene(1);
   });
 
-  // Once the last message is there, two more swipes return to the treatments. The
-  // first one only says so. The swipe that brings the message never counts.
+  // At the last message the film hangs on an elastic. A swipe lifts it and it
+  // springs back. The second swipe, or one strong swipe, pulls it free and
+  // returns to the treatments. The swipe that brings the message never counts.
   // A phone's address bar changes the height of the page while it slides, so
   // this looks at the film on show and not at the exact end of the page.
-  let leaving=false,arrived=0,fresh=false,pull=0,lastWheel=0,settle=0,touchY=null,swipes=0,counted=0;
+  let leaving=false,arrived=0,fresh=false,swipes=0;
   const atEnd=()=>position>=rests[last].from-.02&&(reduce.matches||head>=STAGES[last-1].at);
-  function setPull(value){
-    pull=clamp(value);
-    view.style.setProperty('--pull',pull);
+
+  let lift=0,liftSpeed=0,springAt=0,spring=0;
+  function setLift(value){
+    lift=value;
+    view.style.setProperty('--stretch',value.toFixed(4));
+    view.style.setProperty('--lift',Math.abs(value).toFixed(4));
   }
-  const hintWord=hint.querySelector('span'), hintName=hintWord.textContent;
-  function countSwipes(n){
-    if(n===swipes)return;
-    swipes=n;
-    const again=(matchMedia('(pointer:coarse)').matches?'Swipe':'Scroll')+' again';
-    hintWord.textContent=n?again:hintName;
+  function holdSpring(){cancelAnimationFrame(spring);spring=0;liftSpeed=0}
+  // Lets go of the film, with an extra push if given. It bounces to rest.
+  function letGo(push=0){
+    if(leaving||reduce.matches)return;
+    liftSpeed+=push;
+    if(spring)return;
+    springAt=performance.now();
+    const step=now=>{
+      let left=Math.min(.05,(now-springAt)/1000);
+      springAt=now;
+      for(;left>0;left-=.004){
+        const h=Math.min(left,.004);
+        liftSpeed+=(-250*lift-8.5*liftSpeed)*h;
+        lift+=liftSpeed*h;
+      }
+      if(Math.abs(lift)<.002&&Math.abs(liftSpeed)<.04){spring=0;liftSpeed=0;setLift(0);return}
+      setLift(lift);
+      spring=requestAnimationFrame(step);
+    };
+    spring=requestAnimationFrame(step);
   }
-  function swiped(){
-    if(leaving)return;
-    counted=performance.now();
-    if(swipes){leave();return}
-    countSwipes(1);
-    // A small lift answers the first swipe.
-    setPull(.5);
-    clearTimeout(settle);
-    settle=setTimeout(()=>{if(!leaving)setPull(0)},170);
+  // Two small hops, like two swipes, show the way when nobody moves.
+  let inviting=0;
+  function invite(wait,times=3){
+    clearTimeout(inviting);
+    if(reduce.matches||!times)return;
+    inviting=setTimeout(()=>{
+      if(!atEnd()||leaving||document.hidden)return;
+      if(!view.querySelector('.booking:hover,#hint:hover')){letGo(7);setTimeout(()=>{if(touchY===null&&atEnd())letGo(8.5)},430)}
+      invite(5200,times-1);
+    },wait);
   }
+
   function leave(){
     if(leaving)return;
     leaving=true;
     touchY=null;
+    clearTimeout(inviting);
     // The same route as the Back button, to the place the visitor came from.
-    // The film lifts away first, and the next page fades in (studio.js).
+    // The film flies up first, and the next page fades in (studio.js).
     if(reduce.matches){back.click();return}
+    holdSpring();
     view.classList.add('leaving');
     try{sessionStorage.setItem('film-left',Date.now())}catch{}
-    setTimeout(()=>back.click(),230);
+    setTimeout(()=>back.click(),260);
   }
-  let turned=0,again=false;
+  function swiped(strong,push=0){
+    if(leaving)return;
+    if(strong||swipes){leave();return}
+    swipes=1;
+    letGo(push);
+    invite(3200,2);
+  }
   function checkEnd(){
-    if(!atEnd()){arrived=0;fresh=false;countSwipes(0);if(pull)setPull(0)}
-    else if(!arrived)arrived=performance.now();
+    if(!atEnd()){
+      if(arrived){clearTimeout(inviting);if(lift&&touchY===null)letGo()}
+      arrived=0;fresh=false;swipes=0;
+    } else if(!arrived){arrived=performance.now();invite(1500)}
   }
+
+  let lastWheel=0,turned=0,counted=false;
   window.addEventListener('wheel',e=>{
     const now=performance.now(),gap=now-lastWheel;
     lastWheel=now;
     if(e.ctrlKey)return;
     checkEnd();
-    if(!arrived || e.deltaY<=0){if(pull)setPull(0);return}
+    if(!arrived||e.deltaY<=0){turned=0;return}
     const amount=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?innerHeight:1);
     // A trackpad keeps gliding after a swipe. Wait for a pause, or for a
     // wheel that is clearly still being turned.
     if(!fresh)fresh=now-arrived>350&&gap>280 || now-arrived>900&&amount>=50;
     if(!fresh)return;
-    // One clear turn of a mouse wheel, or one trackpad swipe, counts as one. The
-    // next needs a short pause, or a wheel that is still being turned.
-    if(swipes&&!again){
-      again=gap>180&&now-counted>200 || now-counted>650&&amount>=50;
-      if(!again)return;
-    }
-    turned=(gap>500?0:turned)+amount;
-    if(turned>=90){turned=0;again=false;swiped()}
+    // A pause starts the next swipe. One turn of a mouse wheel is a swipe.
+    if(gap>180){turned=0;counted=false}
+    turned+=amount;
+    if(!counted&&turned>=90){counted=true;swiped(false,11)}
+    else if(counted&&turned>=700)swiped(true);
   },{passive:true});
+
+  let touchY=null,touchAt=0,moved=0,pace=0;
   window.addEventListener('touchstart',e=>{
     checkEnd();
-    touchY=e.touches.length===1&&arrived&&performance.now()-arrived>200 ? e.touches[0].clientY : null;
+    moved=pace=0;
+    touchY=null;
+    if(leaving||e.touches.length!==1||!arrived||performance.now()-arrived<=200)return;
+    touchY=e.touches[0].clientY;touchAt=performance.now();
+    clearTimeout(inviting);
+    holdSpring();
   },{passive:true});
   window.addEventListener('touchmove',e=>{
     if(touchY===null||e.touches.length!==1)return;
-    const moved=clamp((touchY-e.touches[0].clientY-8)/72);
-    setPull(swipes?moved:moved/2);
-    if(swipes&&moved===1)swiped();
+    const now=performance.now(),distance=touchY-e.touches[0].clientY;
+    pace=mix(pace,(distance-moved)/Math.max(1,now-touchAt),.5);
+    moved=distance;touchAt=now;
+    // The further it is pulled, the more it resists.
+    const pull=Math.max(0,distance-6);
+    if(!reduce.matches)setLift(1.5*pull/(pull+300));
   },{passive:true});
   for(const name of ['touchend','touchcancel'])window.addEventListener(name,()=>{
-    const enough=touchY!==null&&pull>(swipes?.3:.15);
+    if(touchY===null)return;
     touchY=null;
-    // A short flick is enough.
-    if(enough)swiped();
-    else if(!leaving)setPull(0);
+    const strong=moved>innerHeight*.4||moved>150&&pace>2;
+    if(moved>28)swiped(strong);else {letGo();if(arrived)invite(3200,2)}
   },{passive:true});
   document.addEventListener('keydown',e=>{
     if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest?.('button'))return;
     checkEnd();
-    if(['ArrowDown','PageDown',' '].includes(e.key)&&arrived&&performance.now()-arrived>350)swiped();
+    if(['ArrowDown','PageDown',' '].includes(e.key)&&arrived&&performance.now()-arrived>350)swiped(reduce.matches,11);
   });
-  window.addEventListener('pageshow',()=>{leaving=false;view.classList.remove('leaving');arrived=0;fresh=false;countSwipes(0);setPull(0);checkEnd()});
+  window.addEventListener('pageshow',()=>{leaving=false;view.classList.remove('leaving');arrived=0;fresh=false;swipes=0;holdSpring();setLift(0);checkEnd()});
 
   // The page scrolls natively and the view is held by CSS sticky positioning,
   // so nothing here can delay or interrupt a gesture.

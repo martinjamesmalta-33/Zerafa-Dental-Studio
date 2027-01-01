@@ -174,9 +174,17 @@ p{
  h2,.portrait h2{font-size:1.58rem}
  .booking{margin-top:.65rem;padding:.62rem .8rem}
 }
-/* The last swipe lifts the film away. */
-#view{translate:0 calc(var(--pull,0)*-5%);opacity:calc(1 - .3*var(--pull,0));transition:translate .16s ease-out,opacity .16s ease-out}
-#view.leaving{translate:0 -16%;opacity:0;transition:translate .23s cubic-bezier(.4,0,.8,.6),opacity .23s ease-in}
+/* The film hangs on an elastic at the last message: it lifts and stretches with
+   the swipe, and bounces back. checkup.js sets --lift and --stretch. */
+html{overscroll-behavior-y:none}
+#journey{background:#efe6df}
+#view{
+ translate:0 calc(var(--lift,0)*-12%);scale:1 calc(1 + .035*var(--stretch,0));transform-origin:50% 0;
+ border-radius:0 0 calc(min(1,var(--lift,0)*5)*1.9rem) calc(min(1,var(--lift,0)*5)*1.9rem);
+ box-shadow:0 1.2rem 2.6rem -1rem rgb(75 47 39 / calc(min(1,var(--lift,0)*4)*.34))
+}
+#view.leaving{translate:0 -78%;opacity:0;transition:translate .26s cubic-bezier(.5,0,.9,.55),opacity .26s cubic-bezier(.7,0,1,.6)}
+#journey:has(.leaving){background:var(--paper);transition:background .26s}
 /* The scroll hint. It leaves as soon as the film starts to move. */
 #hint{
  position:absolute;z-index:3;inset-inline:0;bottom:max(1.6%,calc(var(--safe-bottom) + .35rem));margin:auto;
@@ -187,7 +195,7 @@ p{
 }
 #hint::after{content:"";position:absolute;inset:-.45rem}
 #hint span{display:none}
-#hint[data-state=end]{padding:0 .6rem 0 .8rem;translate:0 calc(var(--pull,0)*-10px);background:rgb(255 255 255 / calc(.8 + .2*var(--pull,0)))}
+#hint[data-state=end]{padding:0 .6rem 0 .8rem}
 #hint[data-state=end] span{display:inline}
 .ready #hint.shown{opacity:1;visibility:visible;animation:hint-pop 2.4s .5s cubic-bezier(.3,.7,.3,1) infinite}
 .ready #hint.shown svg{animation:hint-drop 2.4s .5s cubic-bezier(.3,.7,.3,1) infinite}
