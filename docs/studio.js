@@ -174,7 +174,7 @@ function fetchPage(url) {
  const key=pageKey(url);
  if(!pages.has(key)) {
   const address=url.split('#')[0];
-  const request=fetch(address).then(async response=>{
+  const request=fetch(address,{cache:'no-cache'}).then(async response=>{
    if(!response.ok)throw Error('Page unavailable');
    const page=describePage(new DOMParser().parseFromString(await response.text(),'text/html'),address);
    if(!page.main||!page.name)throw Error('Unexpected page');

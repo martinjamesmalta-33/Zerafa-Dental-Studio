@@ -7,23 +7,55 @@
   <meta name="theme-color" content="#faf8f5">
   <meta name="description" content="Browse short guides to dental visits, daily brushing, cleaning between teeth, sensitive teeth, prevention and gum care.">
   <title>Patient Guides — Zerafa Dental Studio, Valletta</title>
+  <meta name="site-version" content="20270101-183452">
+  <!-- newest version: start -->
+  <script>
+  /* Browsers keep a page for some minutes. This asks the site for its version
+     and reloads once when a newer one is out. Without version.txt it does nothing. */
+  (()=>{
+   if(!/^https?:$/.test(location.protocol))return;
+   const root=new URL('../',location.href), mine=document.querySelector('meta[name=site-version]').content;
+   let busy=false;
+   const check=async()=>{
+    if(busy)return;
+    busy=true;
+    try {
+     const answer=await fetch(new URL('version.txt?'+Date.now(),root),{cache:'no-store'});
+     const newest=answer.ok?(await answer.text()).trim():'';
+     if(!/^[\w-]{1,40}$/.test(newest)||newest===mine||sessionStorage.getItem('site-version')===newest)return;
+     const get=url=>fetch(url,{cache:'reload'}).then(page=>page.text());
+     const here=await get(location.href.split('#')[0]);
+     if(!here.includes('content="'+newest+'"'))return;
+     await Promise.allSettled(['./','treatments/','about-us/','patient-guides/','dental-checkup.html'].map(page=>get(new URL(page,root))));
+     // Never in the middle of a form or a pop-up.
+     if(document.querySelector('dialog[open]'))return;
+     sessionStorage.setItem('site-version',newest);
+     location.reload();
+    } catch { /* No connection or no storage: the page simply stays as it is. */ }
+    finally {busy=false}
+   };
+   check();
+   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!document.querySelector('#journey'))check()});
+  })();
+  </script>
+  <!-- newest version: end -->
   <link rel="icon" type="image/png" href="../images/zerafa.png">
   <link rel="preload" href="../fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../fonts/instrument-italic.woff2" as="font" type="font/woff2" crossorigin>
 
-  <link rel="stylesheet" href="../style.css">
-  <link rel="stylesheet" href="../treatments.css">
-  <script defer src="../content.js"></script>
-  <script defer src="../studio.js?v=2"></script>
-  <script defer src="../press.js"></script>
-  <link rel="stylesheet" href="../pages.css?v=2">
-  <link rel="stylesheet" href="../about-intro.css?v=2">
-  <script defer src="../about-intro.js?v=2"></script>
-  <script defer src="../about-words.js?v=2"></script>
-  <script defer src="../guide-library.js"></script>
-  <script defer src="../mascot.js"></script>
-  <script defer src="../molto-knowledge.js"></script>
-  <script defer src="../assistant.js"></script>
+  <link rel="stylesheet" href="../style.css?v=20270101-183452">
+  <link rel="stylesheet" href="../treatments.css?v=20270101-183452">
+  <script defer src="../content.js?v=20270101-183452"></script>
+  <script defer src="../studio.js?v=20270101-183452"></script>
+  <script defer src="../press.js?v=20270101-183452"></script>
+  <link rel="stylesheet" href="../pages.css?v=20270101-183452">
+  <link rel="stylesheet" href="../about-intro.css?v=20270101-183452">
+  <script defer src="../about-intro.js?v=20270101-183452"></script>
+  <script defer src="../about-words.js?v=20270101-183452"></script>
+  <script defer src="../guide-library.js?v=20270101-183452"></script>
+  <script defer src="../mascot.js?v=20270101-183452"></script>
+  <script defer src="../molto-knowledge.js?v=20270101-183452"></script>
+  <script defer src="../assistant.js?v=20270101-183452"></script>
 </head>
 <body id="top" data-page="patient-guides">
 <svg class="icons" width="0" height="0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
