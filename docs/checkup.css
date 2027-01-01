@@ -21,7 +21,7 @@ button{border:none;background:none;cursor:pointer;padding:0}
 :focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 ::selection{background:#f3ddd4;color:var(--ink)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#journey{height:1566vh;position:relative}
+#journey{height:1056vh;position:relative}
 #view{
  --stack:0;--compact-landscape:0;--pad:6%;--words:min(54%,58rem);--foot:max(5.1%,calc(var(--safe-bottom) + .8rem));
  --left:max(var(--pad),var(--safe-left));--right:max(6.75%,var(--safe-right));
