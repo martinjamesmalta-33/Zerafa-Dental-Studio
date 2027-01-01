@@ -584,6 +584,7 @@ const STAGES = [
       if(head!==goal||speed||soft>0||crisp!==before)schedulePaint();
     }
     draw();
+    checkEnd();
   }
   function schedulePaint(){
     if(!raf)raf=requestAnimationFrame(tick);
@@ -608,7 +609,7 @@ const STAGES = [
   const hint=document.querySelector('#hint');
   let hintState='';
   function showHint(p){
-    const state=p<.12 ? 'start' : p>LENGTH-.04 ? 'end' : '';
+    const state=p<.12 ? 'start' : p>=rests[last].from-.02 ? 'end' : '';
     if(state===hintState)return;
     hintState=state;
     if(state)hint.dataset.state=state;
@@ -621,26 +622,32 @@ const STAGES = [
     else goToScene(1);
   });
 
-  // Scrolling on past the last scene returns to the treatments. The swipe that
-  // reaches the end never counts, so nobody leaves by accident.
-  let leaving=false,arrived=0,fresh=false,pull=0,lastWheel=0,touchY=null;
-  const atEnd=()=>scrollY>=maxScroll()-2;
+  // Once the last message is there, one more swipe returns to the treatments. The
+  // swipe that brings the message never counts, so nobody leaves by accident.
+  // A phone's address bar changes the height of the page while it slides, so
+  // this looks at the film on show and not at the exact end of the page.
+  let leaving=false,arrived=0,fresh=false,pull=0,lastWheel=0,settle=0,touchY=null;
+  const atEnd=()=>position>=rests[last].from-.02&&(reduce.matches||head>=STAGES[last-1].at);
   function setPull(value){
     pull=clamp(value);
-    hint.style.setProperty('--pull',pull);
+    view.style.setProperty('--pull',pull);
     if(pull===1)leave();
   }
   function leave(){
     if(leaving)return;
     leaving=true;
+    touchY=null;
     // The same route as the Back button, to the place the visitor came from.
-    back.click();
+    // The film lifts away first, and the next page fades in (studio.js).
+    if(reduce.matches){back.click();return}
+    view.classList.add('leaving');
+    try{sessionStorage.setItem('film-left',Date.now())}catch{}
+    setTimeout(()=>back.click(),230);
   }
   function checkEnd(){
     if(!atEnd()){arrived=0;fresh=false;if(pull)setPull(0)}
     else if(!arrived)arrived=performance.now();
   }
-  window.addEventListener('scroll',checkEnd,{passive:true});
   window.addEventListener('wheel',e=>{
     const now=performance.now(),gap=now-lastWheel;
     lastWheel=now;
@@ -650,19 +657,24 @@ const STAGES = [
     const amount=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?innerHeight:1);
     // A trackpad keeps gliding after a swipe. Wait for a pause, or for a
     // wheel that is clearly still being turned.
-    if(!fresh)fresh=now-arrived>350&&gap>160 || now-arrived>900&&amount>=50;
+    if(!fresh)fresh=now-arrived>350&&gap>280 || now-arrived>900&&amount>=50;
     if(!fresh)return;
-    setPull((gap>900?0:pull)+Math.min(amount,120)/200);
+    // One clear turn of a mouse wheel, or one trackpad swipe, is enough.
+    clearTimeout(settle);
+    settle=setTimeout(()=>{if(!leaving)setPull(0)},500);
+    setPull(pull+amount/100);
   },{passive:true});
   window.addEventListener('touchstart',e=>{
     checkEnd();
-    touchY=e.touches.length===1&&arrived&&performance.now()-arrived>350 ? e.touches[0].clientY : null;
+    touchY=e.touches.length===1&&arrived&&performance.now()-arrived>200 ? e.touches[0].clientY : null;
   },{passive:true});
   window.addEventListener('touchmove',e=>{
-    if(touchY!==null&&e.touches.length===1&&atEnd())setPull((touchY-e.touches[0].clientY-12)/90);
+    if(touchY!==null&&e.touches.length===1)setPull((touchY-e.touches[0].clientY-8)/72);
   },{passive:true});
   for(const name of ['touchend','touchcancel'])window.addEventListener(name,()=>{
     touchY=null;
+    // A short flick is enough.
+    if(pull>.3)leave();
     if(!leaving)setPull(0);
   },{passive:true});
   document.addEventListener('keydown',e=>{
@@ -670,11 +682,11 @@ const STAGES = [
     checkEnd();
     if(['ArrowDown','PageDown',' '].includes(e.key)&&arrived&&performance.now()-arrived>350)leave();
   });
-  window.addEventListener('pageshow',()=>{leaving=false;arrived=0;fresh=false;setPull(0);checkEnd()});
+  window.addEventListener('pageshow',()=>{leaving=false;view.classList.remove('leaving');arrived=0;fresh=false;setPull(0);checkEnd()});
 
   // The page scrolls natively and the view is held by CSS sticky positioning,
   // so nothing here can delay or interrupt a gesture.
-  const listen=()=>move(scrollY/maxScroll());
+  const listen=()=>{move(scrollY/maxScroll());checkEnd()};
 
   // Keep the same point in the examination when a device is rotated.
   let lastWidth=innerWidth,previousRange=maxScroll(),resizeTimer;

@@ -621,3 +621,13 @@ function liquidGlass(list,axis) {
  if(!across)list.classList.toggle('glass-slide',scrollbox.scrollHeight<=scrollbox.clientHeight+1);
 }
 liquidGlass(one('.navlinks'),'x');
+
+// The page fades in softly after the check-up film has lifted away.
+function afterFilm() {
+ let left=0;
+ try{left=+sessionStorage.getItem('film-left');sessionStorage.removeItem('film-left')}catch{}
+ if(!left||Date.now()-left>4000||reduced.matches)return;
+ one('main').animate([{opacity:0},{opacity:1}],{duration:380,easing:'ease-out'});
+}
+afterFilm();
+window.addEventListener('pageshow',e=>{if(e.persisted)afterFilm()});
