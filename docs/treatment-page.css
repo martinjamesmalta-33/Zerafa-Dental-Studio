@@ -15,11 +15,11 @@
 .care-links a{
  display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;
  font-size:clamp(.94rem,1.1vw,1.1rem);font-weight:490;line-height:1.23;
- border-radius:4rem;padding:.68rem clamp(.8rem,1.26vw,1.63rem);background:#ffffffa8;
- border:1px solid var(--stroke);isolation:isolate;position:relative;
+ border-radius:4rem;padding:.68rem clamp(.8rem,1.26vw,1.63rem);background:#fff;
+ border:1px solid #e3d8d0;box-shadow:0 5px 0 #dccec4,0 10px 14px -5px #50342f38;isolation:isolate;position:relative;
  transition:color .25s,border-color .3s,background .23s,transform .33s var(--ease);
 }
-.care-links a[aria-current]{background:var(--ink);border-color:var(--ink);color:#fff}
+/* Each one is a raised key. press.js pushes it down onto its edge. */
 .care-links a::before{
  content:"";inset:-1px;position:absolute;z-index:-1;border-radius:inherit;
  background:radial-gradient(ellipse at var(--shine,50%) 18%,#fff 2%,transparent 68%),linear-gradient(130deg,#f3ddd4ba,#fff8 52%,#eceaf0c9);
@@ -58,12 +58,12 @@
 .care-actions .pill{min-height:3.15rem;padding:.78rem 1.48rem}
 .care-entry button{scroll-margin-top:calc(var(--care-height,4.85rem) + 1rem)}
 @media(hover:hover) and (pointer:fine){
- .care-links a:not([aria-current]):hover::before{opacity:1;transform:none}
- .care-links a:not([aria-current]):hover{transform:translateY(-2px);border-color:#c3afa2}
+ .care-links a:hover::before{opacity:1;transform:none}
+ .care-links a:hover{border-color:#cdbbb0}
 }
 @media(max-width:999px){
  .care-nav{position:relative;top:auto}
- .care-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:36rem}
+ .care-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:36rem;row-gap:.95rem}
  .care-links a{padding:.69rem .55rem}
  .care-spread{grid-template-columns:48% 47%}
  .care-picture{top:calc(var(--header) + 1.45rem)}
@@ -74,7 +74,7 @@
  .treatment-page .library-intro{padding-top:2.8rem}
  .care-nav{width:var(--page);margin-inline:auto;padding-inline:0}
  .care-entry{scroll-margin-top:0;--care-space:3.35rem}
- .care-links{max-width:27rem;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+ .care-links{max-width:27rem;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem .6rem}
  .care-links a{font-size:.92rem;padding:.58rem .25rem}
  .care-spread,.care-entry:nth-child(even) .care-spread{
   max-width:32rem;grid-template-columns:100%;grid-template-areas:"text" "photo" "steps";gap:1.4rem;
@@ -90,5 +90,4 @@
  .care-actions{gap:.88rem;text-align:center;justify-content:center}
  .care-actions .pill{width:100%}
 }
-@media(prefers-reduced-motion:reduce){.care-links a:hover{transform:none!important}}
-@media(forced-colors:active){.care-links a[aria-current]{outline:2px solid Highlight}}
+@media(forced-colors:active){.care-links a{box-shadow:none}}
