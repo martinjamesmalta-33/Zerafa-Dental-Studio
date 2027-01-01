@@ -7,6 +7,10 @@
  font-style:normal;font-weight:100 900;font-display:swap
 }
 
+/* The page only carries the film. The dots show where you are. */
+html{scrollbar-width:none}
+html::-webkit-scrollbar{display:none}
+
 :root {
  --paper:#faf8f5;--ink:#1e1a18;--focus:#794d43;--muted:#4b423d;
  --safe-left:env(safe-area-inset-left,0px);--safe-right:env(safe-area-inset-right,0px);
@@ -21,7 +25,7 @@ button{border:none;background:none;cursor:pointer;padding:0}
 :focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 ::selection{background:#f3ddd4;color:var(--ink)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#journey{height:1056vh;position:relative}
+#journey{height:916vh;position:relative}
 #view{
  --stack:0;--compact-landscape:0;--pad:6%;--words:min(54%,58rem);--foot:max(5.1%,calc(var(--safe-bottom) + .8rem));
  --left:max(var(--pad),var(--safe-left));--right:max(6.75%,var(--safe-right));
@@ -58,7 +62,7 @@ button{border:none;background:none;cursor:pointer;padding:0}
 }
 /* The old words leave first, then the new ones drift in. Scenes passed at
    speed stay hidden, as their words wait a moment before appearing. */
-#captions section{animation:words-in .7s .2s cubic-bezier(.16,.8,.24,1) backwards}
+#captions section{animation:words-in .5s .06s cubic-bezier(.16,.8,.24,1) backwards}
 @keyframes words-in{from{opacity:0;translate:0 calc(var(--way,1)*18px)}}
 #captions [aria-hidden=true],#captions.quiet section{
  animation:none;opacity:0;visibility:hidden;pointer-events:none;translate:0 calc(var(--way,1)*-14px);

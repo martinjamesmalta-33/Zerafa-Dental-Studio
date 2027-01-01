@@ -1,9 +1,9 @@
 'use strict';
-// The film: 649 evenly spaced pictures. Every message rests on one of them,
+// The film: 328 pictures, closer together near a message. Every message rests on one of them,
 // its picture number in `at`. `focus` is the middle of interest, for narrow screens.
-const FRAME_COUNT = 649;
+const FRAME_COUNT = 328;
 // Screens of scrolling between one message and the next, then at each message.
-const MOVES = [1.35, 1.2, 1.5, 0.75, 0.7, 0.85, 1.2, 0.7];
+const MOVES = [1, .95, 1, .75, .7, .8, .95, .7];
 const REST = .16;
 
 const STAGES = [
@@ -13,42 +13,42 @@ const STAGES = [
     body: 'A routine dental check-up helps identify potential concerns before they become bigger problems.'
   },
   {
-    at: 109, focus: 0.53,
+    at: 54, focus: 0.53,
     heading: 'Detect cavities early.',
     body: 'Even small areas of tooth decay can develop without obvious symptoms. Routine examinations help identify problems before they progress.'
   },
   {
-    at: 204, focus: 0.545,
+    at: 102, focus: 0.545,
     heading: 'More than just a clean smile.',
     body: 'Professional examinations uncover plaque accumulation and food trapped between teeth—highlighting areas where daily brushing may not be enough.'
   },
   {
-    at: 347, focus: 0.535,
+    at: 156, focus: 0.535,
     heading: 'Healthy gums matter.',
     body: 'Routine check-ups identify early signs of gum inflammation, localized infection, and periodontal disease, allowing timely assessment and care.'
   },
   {
-    at: 398, focus: 0.5,
+    at: 187, focus: 0.5,
     heading: 'Subtle shifts can affect your bite.',
     body: 'Gradual tooth movement and minor bite misalignment often go unnoticed. Early evaluation helps prevent uneven wear and long-term jaw strain.'
   },
   {
-    at: 444, focus: 0.49,
+    at: 215, focus: 0.49,
     heading: 'Your oral health goes beyond your teeth.',
     body: 'Your tongue, cheeks, and surrounding soft tissues are also examined for irritation, accidental biting, and unusual surface changes.'
   },
   {
-    at: 507, focus: 0.53,
+    at: 250, focus: 0.53,
     heading: 'Early detection can make a difference.',
     body: 'A careful visual screening helps identify concerning polyps, persistent sores, or unusual tissue changes that may require further clinical assessment.'
   },
   {
-    at: 602, focus: 0.5,
+    at: 298, focus: 0.5,
     heading: 'One appointment. A clearer picture of your oral health.',
     body: 'Regular dental examinations bring every detail together—monitoring your teeth, gums, and soft tissues to support preventive care.'
   },
   {
-    at: 648, focus: 0.5,
+    at: 327, focus: 0.5,
     heading: 'Keep your smile healthy. Keep it confident.',
     body: 'Make routine dental check-ups part of your commitment to lifelong oral health.',
     cta: 'Book Your Dental Check-up'
@@ -157,7 +157,7 @@ const STAGES = [
   // plays on by itself to the next message in that direction, with the speed it
   // already has, and the page follows unseen. Dots, arrows and Page keys use
   // the same movement. Any new scroll takes over from the picture on show.
-  let bound=-1,asked=false,touching=false,way=1,scrollPace=0,lastTop=scrollY,lastMove=0,placed=-1;
+  let bound=-1,asked=false,touching=false,way=1,lastTop=scrollY,lastMove=0,placed=-1;
   function place(p){
     placed=Math.round(maxScroll()*clamp(p/LENGTH)*2)/2;
     if(Math.abs(scrollY-placed)>.5)window.scrollTo({top:placed,behavior:'instant'});
@@ -172,7 +172,7 @@ const STAGES = [
     playTo(i,true);
   }
   function playTo(i,byButton=false){
-    bound=i;asked=byButton;
+    bound=stop=i;asked=byButton;
     target=STAGES[i].at;
     if(!raf)lastTick=performance.now()-16;
     priorities();pump();schedulePaint();
@@ -184,7 +184,7 @@ const STAGES = [
     bound=-1;asked=false;
     // Usually the page is there already, and moving it would cut the new scroll short.
     if(Math.abs(spot-scrollY/maxScroll()*LENGTH)>.06)place(spot);
-    target=frameTime(position);
+    target=clamp(frameTime(position),low,high);
   }
   // A little ahead of the picture on show, as it is during any scroll.
   function ahead(){
@@ -195,38 +195,81 @@ const STAGES = [
   function nextStop(now){
     if(touching||reduce.matches||document.hidden||restoring())return -1;
     const quiet=now-lastMove;
-    // A new scroll needs a moment to get going.
-    if(now-lastInput<170)return -1;
-    if(quiet<90&&(scrollPace>.3||byTouch))return -1;
+    if(quiet<90)return -1;
     const near=rests.findIndex((_,i)=>Math.abs(position-centre(i))<.055);
     if(near>=0)return near;
     if(way>0){const i=rests.findIndex((_,i)=>centre(i)>position);return i<0?last:i}
     for(let i=last;i>=0;i--)if(centre(i)<position)return i;
     return 0;
   }
-  let byTouch=false,lastTurn=0,lastAmount=0,lastInput=0;
+  // One scroll, one message. The first turn of the wheel, swipe or arrow key
+  // sends the film straight to the next text, where it stops. How far the page
+  // itself glides on makes no difference. A finger holds the film until it lets go.
+  let byTouch=false,lastTurn=0,lastAmount=0,landed=0,stop=0,from=0,fingerY=0,low=0,high=FRAME_COUNT-1;
+  function step(dir){
+    // On the way, the same direction is the same scroll and the other one returns.
+    const moving=Math.abs(head-STAGES[stop].at)>.6;
+    if(moving&&dir===way)playTo(stop);
+    else {
+      const upcoming=STAGES.findIndex(s=>s.at>head+.6);
+      let next=dir>0?(upcoming<0?last:upcoming):last;
+      if(dir<0)while(next>0&&STAGES[next].at>=head-.6)next--;
+      way=dir;
+      playTo(next);
+    }
+  }
   window.addEventListener('wheel',e=>{
-    if(e.ctrlKey)return;
+    if(e.ctrlKey||reduce.matches||!e.deltaY)return;
     byTouch=false;
-    const now=performance.now(),amount=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?innerHeight:1);
+    const now=performance.now(),amount=Math.abs(e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?innerHeight:1)),dir=e.deltaY>0?1:-1;
     // A trackpad glides on after a swipe. Those fading steps are not a new scroll.
-    const fading=now-lastTurn<80&&Math.abs(amount)<=lastAmount+1&&Math.abs(amount)<40&&amount*way>=0;
-    lastTurn=now;lastAmount=Math.abs(amount);
-    if(amount&&!fading){lastInput=now;release()}
+    const fading=now-lastTurn<120&&amount<=lastAmount+1&&dir===lastDir&&(amount<50||now-landed<500);
+    lastTurn=now;lastAmount=amount;
+    const fresh=dir!==lastDir||!fading&&now-landed>280;
+    lastDir=dir;
+    if(amount>=3&&fresh)step(dir);
+    else playTo(stop);
   },{passive:true,capture:true});
-  window.addEventListener('touchstart',()=>{touching=byTouch=true;release()},{passive:true,capture:true});
+  let lastDir=0;
+  window.addEventListener('touchstart',e=>{
+    if(reduce.matches||e.touches.length>1)return;
+    fingerY=e.touches[0].clientY;
+    from=stop;startHead=head;
+    touching=byTouch=true;
+    // While held, the film follows the finger, but never past the next message.
+    low=STAGES.findLast(s=>s.at<head-.6)?.at??0;
+    high=STAGES.find(s=>s.at>head+.6)?.at??END;
+    release();
+  },{passive:true,capture:true});
   for(const name of ['touchend','touchcancel'])window.addEventListener(name,e=>{
-    if(e.touches.length)return;
-    touching=false;lastMove=performance.now();schedulePaint();
+    if(e.touches.length||!touching)return;
+    touching=false;low=0;high=END;
+    lastMove=performance.now();
+    const moved=fingerY-e.changedTouches[0].clientY;
+    if(Math.abs(moved)<24)playTo(from);
+    else {
+      // Measured from where the finger started, not from where it pulled the film.
+      const dir=moved>0?1:-1,rest=Math.abs(startHead-STAGES[from].at)<.6;
+      let next=from;
+      if(rest)next=clamp(from+dir,0,last);
+      else if(dir>0){next=STAGES.findIndex(s=>s.at>startHead);if(next<0)next=last}
+      else {next=last;while(next>0&&STAGES[next].at>=startHead)next--}
+      way=dir;
+      playTo(next);
+    }
   },{passive:true,capture:true});
-  window.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&!e.target.closest?.('button,a'))release()},{passive:true,capture:true});
-  document.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp',' ','Home','End'].includes(e.key)&&!e.target.closest?.('button,a')){byTouch=false;lastInput=performance.now();release()}},{capture:true});
-  // A page-sized keyboard jump otherwise stops partway through a crossfade.
+  let startHead=0;
   document.addEventListener('keydown',e=>{
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
-    if (e.key!=='PageDown' && e.key!=='PageUp') return;
+    const dir={PageDown:1,ArrowDown:1,' ':1,PageUp:-1,ArrowUp:-1}[e.key];
+    if(!dir&&e.key!=='Home'&&e.key!=='End'||e.key===' '&&e.target.closest?.('button,a'))return;
+    if(dots.contains(e.target)&&e.key.startsWith('Arrow'))return;
     e.preventDefault();
-    goToScene((bound>=0?bound:sceneAt(position))+(e.key==='PageDown'?1:-1));
+    if(e.repeat&&performance.now()-landed<280)return;
+    if(!dir)goToScene(e.key==='Home'?0:last);
+    else if(reduce.matches)goToScene(sceneAt(position)+dir);
+    else if(!e.repeat&&bound>=0&&Math.abs(head-STAGES[bound].at)>.6&&dir===way)goToScene(bound+dir);
+    else step(dir);
   });
   dots.addEventListener('keydown',e => {
     const step = ['ArrowUp','ArrowLeft'].includes(e.key) ? -1 : ['ArrowDown','ArrowRight'].includes(e.key) ? 1 : 0;
@@ -348,7 +391,7 @@ const STAGES = [
   const maxImages=compact ? 32 : 28;
   const decoders=clamp(Math.floor((navigator.hardwareConcurrency||4)*.75),3,6);
   const sparse=STAGES.map(s=>s.at);
-  const VERSION='?v=22';
+  const VERSION='?v=23';
   const base='frames/'+(compact?'mobile/':'');
   // head is the playhead in pictures, speed is pictures a second.
   let head=0,target=0,speed=0,still=0;
@@ -594,13 +637,13 @@ const STAGES = [
     let i=STAGES.findIndex(s=>s.at>n)-1;
     if(i<0)return [last,true];
     const a=STAGES[i],b=STAGES[i+1],length=b.at-a.at;
-    if(n>=b.at-clamp(length*.09,4,9))return [i+1,true];
-    return [i,n<=a.at+clamp(length*.07,3,8)];
+    if(n>=b.at-clamp(length*.14,3,7))return [i+1,true];
+    return [i,n<=a.at+clamp(length*.07,2,4)];
   }
 
   // The playhead follows the scroll position like a soft spring. It speeds up
   // and slows down gradually, so separate wheel steps join into one movement.
-  const PULL=7.5, TOP_SPEED=150, CALM=62;
+  const PULL=11, TOP_SPEED=150, CALM=66;
   let lastTick=0,lastScroll=0,waiting=0;
   function tick(now){
     raf=0;
@@ -609,10 +652,9 @@ const STAGES = [
     lastTick=now;
     let watch=false;
     if(!reduce.matches){
-      if(now-lastMove>90)scrollPace=0;
       if(bound<0){
         const i=nextStop(now);
-        if(i<0)watch=now-Math.max(lastMove,lastInput)<1500||touching;
+        if(i<0)watch=now-lastMove<1500;
         else if(Math.abs(head-STAGES[i].at)>.01||Math.abs(target-STAGES[i].at)>.01)playTo(i);
       }
       // At rest, finish on a whole picture so that it is perfectly sharp.
@@ -622,7 +664,7 @@ const STAGES = [
       // By itself the film moves off softly and keeps a calm speed. A button may
       // ask for a longer way, which goes faster.
       const top=bound<0?TOP_SPEED:Math.max(CALM,Math.min(TOP_SPEED,Math.abs(goal-at)*.8)*(asked||Math.abs(goal-at)>160),Math.abs(speed));
-      const push=bound<0?1e9:240;
+      const push=bound<0?1e9:460;
       for(let left=dt;left>1e-6;){
         const h=Math.min(.004,left);
         let force=PULL*PULL*(goal-at)-2*PULL*v;
@@ -653,7 +695,10 @@ const STAGES = [
       priorities();
       pump();
       if(bound>=0){
-        const done=head===goal&&!speed;
+        const done=head===goal&&!speed,near=Math.abs(head-goal)<.6;
+        if(!near)landed=now;
+        position=near?centre(bound):placeOf(head);
+        showHint(position);keepStills();
         // The page catches up once its own scrolling is over.
         if(now-lastMove>120||done&&now-lastMove>60){
           place(done?centre(bound):ahead());
@@ -672,7 +717,7 @@ const STAGES = [
     const p=clamp(progress)*LENGTH;
     position=p;
     if(reduce.matches)still=STAGES[sceneAt(position)].at;
-    const next=bound>=0?target:clamp(frameTime(position),0,END);
+    const next=bound>=0?target:clamp(frameTime(position),low,high);
     if(next!==target)lastScroll=performance.now();
     target=next;
     if(jump||reduce.matches){bound=-1;head=target=clamp(frameTime(position),0,END);speed=0;lastKey=''}
@@ -833,13 +878,13 @@ const STAGES = [
     // Not a scroll by the visitor: the page catching up with the film.
     if(placed>=0&&Math.abs(top-placed)<1.5){placed=-1;lastTop=top;checkEnd();return}
     placed=-1;
-    const now=performance.now(),step=top-lastTop;
-    if(step){
-      way=step>0?1:-1;
-      scrollPace=mix(scrollPace,Math.abs(step)/innerHeight*1000/clamp(now-lastMove,8,90),.35);
+    const now=performance.now(),change=top-lastTop;
+    if(change){
+      if(bound<0)way=change>0?1:-1;
       lastMove=now;lastTop=top;
-      if(bound>=0&&asked&&!(now-lastTurn<200))release();
     }
+    // On its way to a message, the film no longer follows the page.
+    if(bound>=0){schedulePaint();return}
     move(top/maxScroll());checkEnd();
   };
 
