@@ -1,0 +1,200 @@
+@font-face {
+ font-family:"Cormorant Garamond";src:url(fonts/cormorant-garamond.woff2) format("woff2");
+ font-style:normal;font-weight:300 700;font-display:swap
+}
+@font-face {
+ font-family:Inter;src:url(fonts/inter.woff2) format("woff2");
+ font-style:normal;font-weight:100 900;font-display:swap
+}
+
+:root {
+ --paper:#faf8f5;--ink:#1e1a18;--focus:#794d43;--muted:#4b423d;
+ --safe-left:env(safe-area-inset-left,0px);--safe-right:env(safe-area-inset-right,0px);
+ --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
+ -webkit-text-size-adjust:100%;color-scheme:light
+}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+body{background:var(--paper);font:400 1rem/1.53 Inter,Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+button,a{color:inherit;font:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;text-decoration:none}
+button{border:none;background:none;cursor:pointer;padding:0}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+::selection{background:#f3ddd4;color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#journey{height:1566vh;position:relative}
+#view{
+ --stack:0;--compact-landscape:0;--pad:6%;--words:min(54%,58rem);--foot:max(5.1%,calc(var(--safe-bottom) + .8rem));
+ --left:max(var(--pad),var(--safe-left));--right:max(6.75%,var(--safe-right));
+ position:sticky;top:0;width:100%;height:100vh;height:100dvh;
+ isolation:isolate;overflow:hidden;
+ background:radial-gradient(ellipse at 9% 92%,#f3ddd449,transparent 55%),
+            radial-gradient(ellipse at 95% 15%,#eceaf06b,transparent 55%),var(--paper)
+}
+#film,#captions{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#film{display:block}
+#back{
+ position:absolute;display:inline-flex;align-items:center;gap:.62rem;z-index:3;
+ left:var(--left);top:max(4.3%,var(--safe-top));min-height:44px;
+ font-size:clamp(.94rem,1.08vw,1.125rem);font-weight:500;letter-spacing:-.02em;
+ border-radius:.4rem;color:#322b27
+}
+#back::before{
+ content:"";position:absolute;inset:3px -.8rem;z-index:-1;
+ background:rgb(250 248 245 / .85);border-radius:2rem;
+ -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)
+}
+#back svg{transition:transform .32s cubic-bezier(.2,.8,.25,1)}
+#loading{
+ position:absolute;top:50%;left:50%;translate:-50% -50%;width:clamp(7rem,15vw,12rem);
+ height:2px;background:#e4dcd7;transition:opacity .2s ease;overflow:hidden;pointer-events:none
+}
+#loading span{display:block;width:100%;height:100%;background:#93756b;transform-origin:left;transform:scaleX(.04);transition:transform .18s ease}
+#loading.done{opacity:0}
+#captions{visibility:hidden}
+.ready #captions{visibility:visible}
+#captions section,noscript section{
+ position:absolute;left:var(--left);width:min(36%,42rem);top:50%;transform:translateY(-50%);
+ pointer-events:auto
+}
+/* The old words leave first, then the new ones drift in. Scenes passed at
+   speed stay hidden, as their words wait a moment before appearing. */
+#captions section{animation:words-in .7s .2s cubic-bezier(.16,.8,.24,1) backwards}
+@keyframes words-in{from{opacity:0;translate:0 calc(var(--way,1)*18px)}}
+#captions [aria-hidden=true],#captions.quiet section{
+ animation:none;opacity:0;visibility:hidden;pointer-events:none;translate:0 calc(var(--way,1)*-14px);
+ transition:opacity .24s ease-out,translate .3s ease-in,visibility 0s .24s
+}
+h2{
+ font:500 clamp(2.1rem,min(4.3vw,7.4vh),5.4rem)/1.02 "Cormorant Garamond",Georgia,serif;
+ letter-spacing:-.045em;text-wrap:balance
+}
+.portrait h2{font-size:clamp(3rem,min(5.5vw,9.3vh),6.75rem)}
+#captions .portrait{width:min(37%,43rem)}
+p{
+ margin-top:clamp(1rem,1.7vw,1.8rem);max-width:25em;
+ color:var(--muted);font-size:clamp(1rem,1.28vw,1.38rem);line-height:1.58;
+ letter-spacing:-.019em;text-wrap:pretty
+}
+.portrait p{max-width:23em;margin-top:clamp(1.15rem,2.05vw,2.1rem);line-height:1.6}
+.booking{
+ display:inline-flex;align-items:center;justify-content:center;min-height:3.35rem;
+ padding:.9rem 1.65rem;max-width:100%;margin-top:clamp(1.25rem,2.2vw,2.4rem);
+ font-weight:500;letter-spacing:-.025em;font-size:clamp(.96rem,1.17vw,1.25rem);
+ line-height:1.25;text-align:center;border-radius:4rem;background:var(--ink);color:white;
+ transition:transform .26s,background .26s,box-shadow .3s
+}
+#dots{
+ position:absolute;right:max(1.25%,var(--safe-right));top:50%;transform:translateY(-50%);
+ display:grid;z-index:2
+}
+#dots button{
+ width:clamp(2rem,3vw,2.75rem);height:clamp(24px,3.8vh,37px);
+ display:grid;place-items:center;position:relative;outline:none;border-radius:50%
+}
+#dots button::before,#dots button::after{content:"";position:absolute;border-radius:50%;transition:transform .27s,background .27s,opacity .27s}
+#dots button::before{width:6px;height:6px;background:#806e63a6;box-shadow:0 0 0 1px #fff5}
+#dots button::after{width:15px;height:15px;opacity:0;border:1px solid #73504a;box-shadow:0 0 0 1px #ffffff42;transform:scale(.6)}
+#dots [aria-current]::after,#dots button:focus-visible::after{opacity:1;transform:none}
+#dots [aria-current]::before,#dots button:focus-visible::before{background:#70443c;transform:scale(1.14)}
+#view #dots button::before{background:#503830bd;box-shadow:0 0 0 1px #fff9}
+#view #dots button[aria-current]::after{border-color:#52372f;box-shadow:0 0 0 1px #fffa,inset 0 0 0 1px #fff7}
+#dots button:focus-visible::after{outline:2px solid var(--ink);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){
+ #back:hover svg{transform:translateX(-4px)}
+ #dots button:hover::before{transform:scale(1.45);background:#70443c}
+ .booking:hover{transform:translateY(-2px);background:#3a312d;box-shadow:0 7px 20px #40271e1f}
+}
+@media(max-width:1120px) {
+ #view{--pad:5%;--right:max(7%,var(--safe-right));--words:62%}
+ #captions section,#captions .portrait{width:38%}
+ .portrait h2{font-size:clamp(2.25rem,min(5.75vw,9vh),4.2rem)}
+ p{font-size:clamp(1rem,1.67vw,1.2rem);line-height:1.42}
+ .portrait p{line-height:1.5}
+ .booking{padding:.86rem 1.25rem;min-height:3.15rem}
+ #dots{right:max(.55%,var(--safe-right))}
+}
+
+/* The film reaches both edges on upright screens. All captions share a
+   baseline calculated once from the tallest text, including the booking link. */
+@media(max-aspect-ratio:6/5), (max-width:720px) and (min-height:540px){
+ #view{--stack:1;--copy-top:57%;--pad:6.25%;--right:max(10%,var(--safe-right))}
+ #back{top:max(2.4%,var(--safe-top))}
+ #captions section,#captions .portrait,noscript section{
+   top:var(--copy-top);bottom:auto;left:var(--left);right:auto;text-align:left;
+   width:calc(100% - var(--left) - var(--right));transform:none
+ }
+ h2,.portrait h2{font-size:clamp(2.35rem,min(8.1vw,6.45vh),5.3rem);max-width:13em;line-height:1}
+ .portrait h2{font-size:clamp(2.5rem,min(9.7vw,7.3vh),6rem);max-width:12em}
+ p,.portrait p{margin-top:clamp(.95rem,2.1vh,1.7rem);font-size:clamp(1rem,2.8vw,1.45rem);max-width:33em;line-height:1.49}
+ .booking{min-height:3.25rem;padding:.9rem 1.55rem;font-size:clamp(1rem,2.3vw,1.25rem);margin-top:clamp(1.15rem,2.8vh,2.15rem)}
+ #dots{right:max(.3%,var(--safe-right))}
+ #dots button{width:clamp(2.2rem,8vw,3.5rem);height:clamp(26px,4.3vh,44px)}
+}
+@media (max-width:570px) and (orientation:portrait){
+ #view{--pad:6.15%;--right:11.5%}
+ .portrait h2{font-size:clamp(2.5rem,min(11.25vw,6.4vh),3.7rem)}
+ h2{font-size:clamp(2.15rem,min(10vw,6vh),3.3rem)}
+ p,.portrait p{font-size:clamp(1rem,4.25vw,1.18rem);line-height:1.5}
+ #dots button::before{width:5px;height:5px}
+ #dots button::after{width:13px;height:13px}
+}
+@media (max-height:735px) and (max-aspect-ratio:6/5), (max-width:720px) and (min-height:540px) and (max-height:735px){
+ #back{top:max(1.4%,var(--safe-top))}
+ h2,.portrait h2{font-size:clamp(1.85rem,min(9.35vw,5.6vh),2.6rem)}
+ p,.portrait p{margin-top:.8rem;font-size:1rem;line-height:1.42}
+ .booking{min-height:2.9rem;margin-top:1rem;padding:.72rem 1.15rem}
+}
+@media (max-height:600px) and (max-aspect-ratio:6/5){
+ h2,.portrait h2{font-size:clamp(1.7rem,5.15vh,2.1rem)}
+ p,.portrait p{margin-top:.65rem;line-height:1.34}
+ .booking{font-size:.92rem;padding-inline:.9rem}
+}
+
+/* In a shallow landscape window the negative space stays on the left,
+   keeping the instruments clear without moving the picture between scenes. */
+@media(min-aspect-ratio:6/5) and (max-height:539px), (min-aspect-ratio:23/10) {
+ #view{--stack:0;--compact-landscape:1;--pad:max(3.9%,calc(var(--safe-left) + 8px));--right:max(7%,calc(var(--safe-right) + 34px));--words:39%}
+ #back{top:max(1%,var(--safe-top));font-size:.9rem;gap:.45rem}
+ #back svg{width:19px}
+ #captions section,#captions .portrait{
+   top:54%;bottom:auto;left:var(--left);right:auto;transform:translateY(-50%);width:var(--words);text-align:left
+ }
+ h2,.portrait h2{font-size:clamp(1.65rem,min(4.5vw,9.1vh),5.25rem);line-height:.98}
+ p,.portrait p{font-size:clamp(1rem,min(1.4vw,3.5vh),1.5rem);line-height:1.36;margin-top:.75rem}
+ .booking{font-size:clamp(.92rem,1.28vw,1.4rem);min-height:44px;margin-top:.92rem;padding:.72rem 1rem}
+ #dots button{width:32px;height:clamp(24px,7.9vh,32px)}
+}
+@media (min-aspect-ratio:6/5) and (max-height:345px){
+ #view{--words:42%}
+ #back{top:0;min-height:36px}
+ p,.portrait p{font-size:1rem;line-height:1.25;margin-top:.55rem}
+ h2,.portrait h2{font-size:1.58rem}
+ .booking{margin-top:.65rem;padding:.62rem .8rem}
+}
+/* The scroll hint. It leaves as soon as the film starts to move. */
+#hint{
+ position:absolute;z-index:3;inset-inline:0;bottom:max(1.6%,calc(var(--safe-bottom) + .35rem));margin:auto;
+ width:max-content;min-width:1.9rem;height:1.9rem;display:flex;align-items:center;justify-content:center;gap:.35rem;
+ border-radius:2rem;background:rgb(255 255 255 / .8);color:#4d3a34;box-shadow:0 0 0 1px #6b4f4726,0 3px 12px -3px #5a423640;
+ font-size:.8rem;font-weight:500;letter-spacing:-.01em;line-height:1;
+ opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s
+}
+#hint::after{content:"";position:absolute;inset:-.45rem}
+#hint span{display:none}
+#hint[data-state=end]{padding:0 .6rem 0 .8rem;translate:0 calc(var(--pull,0)*-10px);background:rgb(255 255 255 / calc(.8 + .2*var(--pull,0)))}
+#hint[data-state=end] span{display:inline}
+.ready #hint.shown{opacity:1;visibility:visible;animation:hint-pop 2.4s .5s cubic-bezier(.3,.7,.3,1) infinite}
+.ready #hint.shown svg{animation:hint-drop 2.4s .5s cubic-bezier(.3,.7,.3,1) infinite}
+@keyframes hint-pop{0%,46%,100%{transform:none}12%{transform:scale(1.13)}24%{transform:scale(.97)}34%{transform:scale(1.03)}}
+@keyframes hint-drop{0%,50%,100%{transform:none}14%{transform:translateY(3px)}26%{transform:translateY(-1px)}38%{transform:translateY(2px)}}
+@media (prefers-reduced-motion:reduce){
+ .ready #hint.shown,.ready #hint.shown svg{animation:none}
+}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{transition:none!important}
+ #captions section{animation:none}
+}
+@media (forced-colors:active){
+ #dots button::before{background:ButtonText}
+ #dots button::after,.booking{border:1px solid ButtonText}
+}

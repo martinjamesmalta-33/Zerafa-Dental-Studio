@@ -1,0 +1,218 @@
+/* Moving glass. Keep all type and focus rings on the near side of the glass. */
+.t-tabs{position:relative;isolation:isolate}
+.t-tab .t-name,.t-tab .symbol{position:relative;z-index:2}
+.t-tab .t-name{transform-origin:left center;transition:transform .32s var(--ease)}
+.t-tab .symbol{transition:transform .34s var(--ease),border-color .25s,background .25s}
+.t-tab:focus-visible{outline-offset:1px;border-radius:4rem;z-index:3}
+.t-glass{
+ --beam-x:45%;--beam-y:40%;
+ position:absolute;left:0;top:0;z-index:1;pointer-events:none;
+ border-radius:999px;opacity:0;transition:opacity .2s ease;
+}
+.t-glass::before,.t-glass::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.t-glass::before{
+ border:1px solid #fff9;
+ background:
+  radial-gradient(ellipse 32% 116% at var(--beam-x) var(--beam-y),#ffffffc9,transparent),
+  radial-gradient(ellipse 47% 160% at 88% 110%,#c6c1dc38,transparent),
+  radial-gradient(ellipse 49% 165% at 8% -10%,#f2cdbd50,transparent),
+  linear-gradient(168deg,#fff9,#fff4 36%,#ede2df70 72%,#ffffffad);
+ -webkit-backdrop-filter:saturate(170%) blur(10px);backdrop-filter:saturate(170%) blur(10px);
+ box-shadow:0 10px 24px -8px #61403429,0 2px 6px #66413b0d,
+  inset 0 2px 2px #fff,inset 2px 3px 8px #fff9,
+  inset 0 -3px 5px #8e6e681f,inset 0 -1px 2px #ffffffbf;
+ transform:scale(.965,.88);
+ transition:transform .34s var(--ease);
+}
+.t-glass::after{
+ padding:1.75px;
+ background:
+  radial-gradient(ellipse 28% 100% at var(--beam-x) 0%,white 20%,transparent),
+  linear-gradient(152deg,#be9a9099 0%,white 10%,#fff5 30%,#ba9b9738 48%,white 76%,#ad919367 92%,white);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+ mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+ -webkit-mask-composite:xor;mask-composite:exclude;
+}
+.t-tabs.glass-on .t-glass{opacity:1;transition-duration:.13s}
+.t-tabs.glass-on .t-glass::before{transform:none}
+.t-tab.under-glass{color:var(--ink)}
+.t-tab.under-glass .symbol{transform:scale(1.1);border-color:#795c54}
+@media(min-width:761px){
+ .t-tab.under-glass,.t-tab:has(+.under-glass),.t-tabs:has(.under-glass:first-of-type){border-color:transparent}
+ .t-tab.under-glass::after{opacity:0}
+ .t-tab.under-glass .t-name{transform:translateX(.43rem) scale(1.035)}
+ .t-tab.under-glass:active .t-name{transform:translateX(.43rem) scale(.99)}
+}
+@media(max-width:760px){
+ .t-glass::before{box-shadow:inset 0 -2px 5px #8e6e6815,inset 0 1px 3px white}
+ .t-tab .t-name{white-space:nowrap}
+}
+
+/* Reserve space for a readable action even at the narrowest split. */
+.t-more{min-height:2.8rem;padding:.7rem 1.22rem;font-size:clamp(.94rem,1vw,1.05rem);white-space:nowrap}
+/* When a browser centres the action for keyboard focus, centre the whole
+   pinned spread so it cannot advance to the next service under the pointer. */
+.treatments.pinned .t-more{scroll-margin-block-start:max(0px,calc(var(--stage) - 11.5rem))}
+.t-right{container-type:inline-size}
+@container(max-width:27rem){
+ .t-panel{flex-direction:column;align-items:flex-start;gap:.9rem}
+ .t-more{padding-inline:1.35rem}
+ .t-copy h3{margin-bottom:.4rem}
+}
+
+/* Keep the artwork, description and action together on shorter phones. */
+@media(max-width:760px) and (max-height:710px){
+ .t-left{--title-size:2.35rem}
+ .t-tabs{margin-block:.65rem .6rem}
+ .t-panel{padding:.9rem 1rem;gap:.65rem}
+ .t-copy p{line-height:1.35}
+}
+@media(max-width:760px) and (max-height:550px){
+ .t-left{--title-size:2rem}
+ .t-tabs{margin-block:.35rem}
+ .t-panel{padding:.75rem .9rem;gap:.5rem}
+ .t-copy h3{margin-bottom:.35rem;font-size:1.2rem}
+}
+@media(min-width:500px) and (max-width:760px) and (max-height:595px){
+ .t-right{display:grid;grid-template-columns:min(38%,52svh) 1fr}
+ #t-art{height:100%;max-height:none;min-height:9rem;aspect-ratio:auto}
+ .t-panel{grid-area:1/2;align-self:stretch;border-radius:0 var(--round) var(--round) 0;
+  flex-direction:column;align-items:flex-start;justify-content:center}
+}
+/* Preserve the entire tooth when the available picture is particularly wide. */
+@media(max-width:760px) {
+ #t-art{container:treatment-art / size;background:linear-gradient(115deg,#f4e3d9,#d4c3bb)}
+ #t-art:has(.chosen:is(:nth-child(2),:nth-child(6))){background:linear-gradient(115deg,#e1d6e0,#bdb1c3)}
+ #t-art:has(.chosen:is(:nth-child(3),:nth-child(4))){background:linear-gradient(115deg,#fde4d8,#d9b8ae)}
+}
+@container treatment-art (aspect-ratio > 1.22) {
+ #t-art img{width:111cqh;left:50%;translate:-50% 0;
+  mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent)}
+}
+
+/* Frost the view below the header. The original logo never passes through a
+   filter, while the other header controls soften with the rest of the page. */
+:root{scrollbar-gutter:stable}
+.site-header :is(.navlinks,.head-actions){transition:filter .33s ease,opacity .28s ease}
+body:has(#t-focus[open],#drawer.treatment-info[open]) .site-header{box-shadow:none;background:linear-gradient(90deg,white 22%,#faf9f7ed)}
+body:has(#t-focus[open],#drawer.treatment-info[open]) .site-header :is(.navlinks,.head-actions){
+ filter:blur(13px);opacity:.35;pointer-events:none
+}
+body:has(#t-focus[open]) .tooth-dock{visibility:visible;pointer-events:none}
+#t-focus::backdrop,#drawer.treatment-info::backdrop{
+ top:var(--header,5rem);
+ background:#faf8f581;
+ -webkit-backdrop-filter:blur(17px) saturate(.86);backdrop-filter:blur(17px) saturate(.86);
+}
+#t-focus::backdrop{animation:shade-in .38s ease both}
+#t-focus.exiting::backdrop{animation:shade-out .23s ease-in both}
+#t-focus{inset:0;width:100%;height:100dvh;color:var(--ink);padding:0;overflow:hidden}
+#t-focus[open]{display:flex;flex-direction:column}
+.focus-top{flex:none;justify-content:flex-end}
+.focus-close{
+ width:2.94rem;height:2.94rem;
+ background:#fffE;border-color:#392d2529;box-shadow:0 5px 16px #392d2508;
+ animation:shade-in .25s ease both;
+}
+.focus-close .icon{width:1.3rem;height:1.3rem}
+.focus-scroll{display:flex;flex-direction:column;flex:1;overflow:auto;overscroll-behavior:contain}
+.focus-grid{
+ width:87%;max-width:min(90rem,max(63rem,159dvh));flex:none;margin:auto;
+ padding-block:clamp(1.45rem,3.8dvh,3.6rem) max(3.8dvh,env(safe-area-inset-bottom));
+ display:grid;grid-template-columns:minmax(0,1fr) min(54%,80dvh,47.5rem);
+ column-gap:5%;grid-template-areas:"name art" "text art";
+}
+:is(#focus-title,[data-part=focus-title]){
+ grid-area:name;align-self:end;
+ font-size:clamp(2.75rem,min(6.1vw,9.3dvh),6.3rem);
+ line-height:1.02;letter-spacing:-.061em;overflow-wrap:break-word;
+ transform-origin:left center;
+}
+.focus-description{
+ grid-area:text;align-self:start;max-width:29rem;
+ animation:focus-reveal .43s .13s var(--ease) both;
+}
+:is(#focus-summary,[data-part=focus-summary]){
+ margin:clamp(1rem,1.65vw,1.65rem) 0 clamp(1.5rem,2.4vw,2.6rem);
+ font-size:clamp(1.08rem,1.49vw,1.5rem);line-height:1.52;
+ color:#423832;letter-spacing:-.021em;text-wrap:pretty;
+}
+.focus-art{
+ position:relative;grid-area:art;align-self:center;isolation:isolate;
+ aspect-ratio:1;border-radius:clamp(1.6rem,2.7vw,3rem);
+ background:#f0e2dc;box-shadow:0 28px 80px -24px #4e291e35,0 8px 22px #5641310d;
+ transform-origin:left center;overflow:hidden;
+}
+.focus-art>img{width:100%;height:100%;object-fit:cover}
+.focus-art::after{
+ content:"";position:absolute;inset:0;border-radius:inherit;
+ pointer-events:none;box-shadow:inset 0 0 0 1px #fffa,inset 0 2px 3px #ffffff42;
+}
+@keyframes focus-reveal{from{transform:translateY(.88rem);opacity:0}to{transform:none;opacity:1}}
+@keyframes focus-dismiss{to{transform:scale(.967);opacity:0}}
+#t-focus.exiting .focus-grid,#t-focus.exiting .focus-top{animation:focus-dismiss .23s ease-in both}
+#drawer.treatment-info::backdrop{animation-duration:.25s}
+#drawer.treatment-info.from-preview:not(.exiting)::backdrop{animation:none}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ body:has(#t-focus[open],#drawer.treatment-info[open]) :is(main,footer,.tooth-dock){filter:blur(16px)}
+}
+@media(max-width:885px){
+ #drawer.treatment-info{top:var(--header);height:calc(100dvh - var(--header))}
+}
+@media(max-width:760px){
+ .focus-close{width:2.75rem;height:2.75rem}
+ .focus-grid{
+  width:min(88%,max(19rem,50dvh),29rem);padding-block:1.3rem max(1.65rem,env(safe-area-inset-bottom));
+  grid-template-columns:100%;grid-template-areas:"name" "art" "text";
+ }
+ :is(#focus-title,[data-part=focus-title]){font-size:clamp(2.15rem,9.3vw,3.1rem);margin-bottom:1.3rem}
+ .focus-art{width:100%;border-radius:1.5rem}
+ :is(#focus-summary,[data-part=focus-summary]){margin:1rem 0 1.18rem;line-height:1.44;font-size:1.0625rem}
+ .focus-more{min-height:2.9rem}
+}
+@media(max-height:520px) and (min-width:560px){
+ .focus-grid{width:90%;grid-template-columns:minmax(0,1fr) min(46%,69dvh);grid-template-areas:"name art" "text art";padding-block:1rem}
+ :is(#focus-title,[data-part=focus-title]){font-size:clamp(2rem,4.7vw,3rem);margin-bottom:0}
+ :is(#focus-summary,[data-part=focus-summary]){margin:.75rem 0;font-size:1rem;line-height:1.36}
+ .focus-more{min-height:2.75rem;padding:.7rem 1.4rem}
+}
+
+@media (prefers-reduced-motion:reduce){
+ .t-tab.under-glass .t-name,.t-tab.under-glass .symbol{transform:none}
+ #t-focus::backdrop,#drawer.treatment-info::backdrop,.focus-description,.focus-close{animation:none!important}
+ .t-glass,.t-glass::before,.t-glass::after{transition:none!important}
+}
+@media(forced-colors:active){
+ .t-glass,.t-glass::before,.t-glass::after{display:none}
+ .t-more,.focus-more{border:1px solid ButtonText}
+ #t-focus,#t-focus::backdrop,#drawer.treatment-info::backdrop{background:Canvas}
+}
+
+/* Scrolling through the previews: a small arrow that says there is more, and
+   the outgoing preview, which fades as the next one arrives. */
+#t-focus{overscroll-behavior:contain}
+/* A moving preview is briefly taller than its frame. No scrollbar may flash for that. */
+.focus-scroll{scrollbar-width:none}
+.focus-scroll::-webkit-scrollbar{display:none}
+.focus-next{
+ flex:none;align-self:center;position:relative;margin:.15rem 0 max(1rem,env(safe-area-inset-bottom));
+ display:flex;align-items:center;justify-content:center;gap:.35rem;min-width:2.1rem;height:2.1rem;padding:0 .4rem;
+ border-radius:2rem;background:#fffd;color:#4d3a34;box-shadow:0 0 0 1px #6b4f4726,0 3px 12px -3px #5a423640;
+ font-size:.88rem;font-weight:500;letter-spacing:-.01em;line-height:1;
+ animation:next-pop 2.4s .9s cubic-bezier(.3,.7,.3,1) infinite;
+}
+.focus-next::after{content:"";position:absolute;inset:-.5rem}
+.focus-next svg{width:1.05rem;height:1.05rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;animation:next-drop 2.4s .9s cubic-bezier(.3,.7,.3,1) infinite}
+.focus-next span{display:none}
+.focus-next[data-end=true]{padding:0 .75rem 0 .95rem}
+.focus-next[data-end=true] span{display:inline}
+@keyframes next-pop{0%,46%,100%{transform:none}12%{transform:scale(1.13)}24%{transform:scale(.97)}34%{transform:scale(1.03)}}
+@keyframes next-drop{0%,50%,100%{transform:none}14%{transform:translateY(3px)}26%{transform:translateY(-1px)}38%{transform:translateY(2px)}}
+.focus-ghost{position:absolute;margin:0;max-width:none;pointer-events:none}
+.focus-ghost .focus-description{animation:none}
+#t-focus.exiting .focus-next{animation:focus-dismiss .23s ease-in both}
+@media(max-height:520px) and (min-width:560px){.focus-next{position:absolute;bottom:.5rem;margin:0}}
+@media (prefers-reduced-motion:reduce){.focus-next,.focus-next svg{animation:none}}
+
+/* On short phones a lower picture leaves room for the words and the button. */
+@media(max-width:760px) and (max-height:700px){.focus-art{aspect-ratio:1.34}}
