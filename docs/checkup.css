@@ -201,3 +201,10 @@ p{
  #dots button::before{background:ButtonText}
  #dots button::after,.booking{border:1px solid ButtonText}
 }
+
+/* On touch screens a tap or a slow swipe must not select words or open the
+   phone's search panel. Contact details and typed text can still be copied. */
+@media(hover:none) and (pointer:coarse){
+ body{-webkit-user-select:none;user-select:none}
+ address,address a,a[href^="tel:"],a[href^="mailto:"],.studio-address,.preview-text,input,textarea{-webkit-user-select:text;user-select:text}
+}

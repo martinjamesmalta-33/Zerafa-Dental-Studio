@@ -279,3 +279,10 @@ html{scrollbar-gutter:stable}
 @media(prefers-reduced-motion:reduce){.nav-glass::before,.nav-glass::after,.has-glass a.in-glass{transform:none!important}}
 @media(forced-colors:active){.nav-glass{display:none}}
 main:focus{outline:none}
+
+/* On touch screens a tap or a slow swipe must not select words or open the
+   phone's search panel. Contact details and typed text can still be copied. */
+@media(hover:none) and (pointer:coarse){
+ body{-webkit-user-select:none;user-select:none}
+ address,address a,a[href^="tel:"],a[href^="mailto:"],.studio-address,.preview-text,input,textarea{-webkit-user-select:text;user-select:text}
+}
