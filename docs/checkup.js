@@ -247,6 +247,8 @@ const STAGES = [
   function paint(sample,layers) {
     const {w,h,stack,shallow,line}=layout;
     const ratio=16/9;
+    // Squarer windows move the picture a little further from the words.
+    const tight=.045*clamp((1.68-w/h)/.2);
     let left=0,bottom=h,cutX=0,cutY=h,cx=w*.5,cy=h*.5;
     if(stack) {
       bottom=line+.038*h;
@@ -255,12 +257,12 @@ const STAGES = [
     } else if(shallow) {
       left=.29*w;
       cutX=.545*w;
-      cx=.717*w;
+      cx=(.717+tight)*w;
     } else {
       // The words keep the left side and the picture the right, all the way.
       left=.2*w;
       cutX=.46*w;
-      cx=.71*w;
+      cx=(.71+tight)*w;
     }
     const dw=stack||shallow?Math.max(w-left,bottom*ratio):Math.max(w-left,h*ratio),dh=dw/ratio;
     const dx=clamp(cx-dw*focusX(sample),w-dw,left);

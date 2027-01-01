@@ -113,10 +113,13 @@ p{
  .booking{padding:.86rem 1.25rem;min-height:3.15rem}
  #dots{right:max(.55%,var(--safe-right))}
 }
+@media(max-aspect-ratio:8/5){
+ #captions section,#captions .portrait{width:34.5%}
+}
 
 /* The film reaches both edges on upright screens. All captions share a
    baseline calculated once from the tallest text, including the booking link. */
-@media(max-aspect-ratio:6/5), (max-width:720px) and (min-height:540px){
+@media(max-aspect-ratio:7/5), (max-width:720px) and (min-height:540px){
  #view{--stack:1;--copy-top:57%;--pad:6.25%;--right:max(10%,var(--safe-right))}
  #back{top:max(2.4%,var(--safe-top))}
  #captions section,#captions .portrait,noscript section{
@@ -138,13 +141,13 @@ p{
  #dots button::before{width:5px;height:5px}
  #dots button::after{width:13px;height:13px}
 }
-@media (max-height:735px) and (max-aspect-ratio:6/5), (max-width:720px) and (min-height:540px) and (max-height:735px){
+@media (max-height:735px) and (max-aspect-ratio:7/5), (max-width:720px) and (min-height:540px) and (max-height:735px){
  #back{top:max(1.4%,var(--safe-top))}
  h2,.portrait h2{font-size:clamp(1.85rem,min(9.35vw,5.6vh),2.6rem)}
  p,.portrait p{margin-top:.8rem;font-size:1rem;line-height:1.42}
  .booking{min-height:2.9rem;margin-top:1rem;padding:.72rem 1.15rem}
 }
-@media (max-height:600px) and (max-aspect-ratio:6/5){
+@media (max-height:600px) and (max-aspect-ratio:7/5){
  h2,.portrait h2{font-size:clamp(1.7rem,5.15vh,2.1rem)}
  p,.portrait p{margin-top:.65rem;line-height:1.34}
  .booking{font-size:.92rem;padding-inline:.9rem}
