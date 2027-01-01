@@ -114,10 +114,9 @@ html{scrollbar-gutter:stable}
 #drawer-content .about-story{
  --pad:2.45rem;--story-size:1.02rem;--room:calc(100% - var(--side)*2);--title:clamp(2rem,7vw,2.75rem);
 }
-#drawer-content .about-story .philosophy{padding-block:2.1rem;text-align:left}
-#drawer-content .about-story .story-kicker{display:none}
+#drawer-content .about-story .philosophy{padding-block:3rem}
 #drawer-content .about-story .philosophy h2{font-size:clamp(2.18rem,8vw,3.05rem);margin-bottom:.5em}
-#drawer-content .about-story .philosophy p:not(.eyebrow){text-wrap:pretty;font-size:1.04rem;max-width:none}
+#drawer-content .about-story .philosophy p:not(.eyebrow){text-wrap:pretty;font-size:1.04rem;max-width:31em}
 #drawer-content .about-story .philosophy h2+p{color:var(--ink)}
 #drawer-content .about-story .story-width{display:block}
 #drawer-content .about-story .waiting-room{margin-top:1.35rem;aspect-ratio:1.35}

@@ -89,3 +89,32 @@
 }
 @keyframes word-wave{0%,15%,100%{transform:none}5%{transform:translateY(-.055em) rotate(calc(var(--side)*1.6deg))}10%{transform:translateY(.014em)}}
 @keyframes word-rise{from{opacity:0;transform:translateY(.7em)}to{opacity:1;transform:none}}
+/* The same opening inside the side panel. It is sized by the panel, not by the
+   window, and always uses the tall layout. */
+#drawer.about-mode .drawer-scroll{container-type:size}
+#drawer-content .about-intro{margin:0}
+#drawer-content .intro-stage{top:0}
+#drawer-content .intro-sr{margin:-1px}
+#drawer-content .intro-photo,#drawer-content .intro-photo img{margin:0}
+#drawer-content .intro-name{color:inherit;line-height:1}
+#drawer-content .intro-foot p{font-size:.98rem;line-height:1.5;color:inherit}
+.intro-foot button{display:inline-flex;align-items:center;gap:.6rem;min-height:2.75rem;white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){
+ #drawer-content .about-intro{height:270cqh}
+ #drawer-content .intro-stage{height:100cqh}
+ #drawer-content .intro-name{--size:min(29cqw,24cqh);font-size:var(--size);top:43%;margin:-.56em 0 0 -1.365em}
+ #drawer-content .intro-name span{animation-delay:calc(var(--n)*45ms + .26s)}
+ #drawer-content .intro-side{top:calc(43% - min(29cqw,24cqh)*.5 - 1.9em);font-size:clamp(1.15rem,4.4cqw,1.6rem)}
+ #drawer-content .intro-photo.p1{left:9%;top:5%;width:min(23cqw,15cqh)}
+ #drawer-content .intro-photo.p2{right:8%;top:4%;width:min(31cqw,19cqh)}
+ #drawer-content .intro-photo.p3{left:7%;bottom:25%;width:min(30cqw,18cqh)}
+ #drawer-content .intro-photo.p4{right:10%;bottom:26%;width:min(23cqw,14cqh)}
+ #drawer-content .intro-foot{grid-template-columns:1fr;justify-items:center;gap:.35rem;inset-inline:7%;bottom:calc(.8rem + env(safe-area-inset-bottom))}
+ #drawer-content .intro-foot p{order:-1;max-width:22em}
+ #drawer-content .intro-words{left:7%;top:8%;transform:none;font-size:min(13cqw,10.6cqh)}
+ #drawer-content .intro-tooth{right:auto;left:50%;top:auto;bottom:3%;width:min(78cqw,42cqh);margin:0 0 0 calc(min(78cqw,42cqh)/-2)}
+}
+@media(prefers-reduced-motion:reduce){
+ #drawer-content .intro-words{font-size:min(13cqw,4.4rem)}
+ #drawer-content .intro-tooth{position:relative;inset:auto;width:min(70cqw,20rem);margin:1rem auto 0}
+}

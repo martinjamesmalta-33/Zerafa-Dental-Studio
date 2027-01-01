@@ -65,7 +65,7 @@ function panel(name, html, reading=false, fullPage=''){
  if(closing) {clearTimeout(closing);closing=null}
  drawer.classList.remove('exiting');
  drawer.classList.toggle('treatment-info',name==='Treatments');
- drawer.classList.toggle('about-mode',name==='About Us');
+ drawer.classList.toggle('about-mode',name==='About Dr Analise');
  const link=one('.full-story',drawer);
  link.hidden=!fullPage||pageKey(fullPage)===currentKey;
  if(fullPage)link.href=fullPage;
@@ -314,7 +314,8 @@ function readGuide(i){
  '<p class="minor">This guide offers general information. Ask your dentist about your own symptoms and treatment options.</p></section><button class="next-story" data-guide="'+next+'"><span><span class="eyebrow">Next guide</span>'+guides[next].title+'</span>'+icon('book')+'</button>',true);
 }
 function profile(){
- panel('About Us',one('#about-panel').innerHTML,true,studioBase+'about-us/');
+ panel('About Dr Analise',one('#about-panel').innerHTML,true,studioBase+'about-us/');
+ window.dispatchEvent(new Event('about:panel'));
 }
 function menu() {
  panel('Zerafa Dental Studio','<div class="drawer-menu"><h2 id="drawer-heading" class="visually-hidden">Navigation</h2><nav aria-label="Mobile" class="mobile-links">'+all('.navlinks a').map(a=>a.outerHTML).join('')+'</nav><button class="underlink ask-mobile" data-open="ask">'+icon('chat')+'Ask Molto</button><button data-open="booking" class="pill primary">'+icon('calendar')+'Book an appointment</button></div>');

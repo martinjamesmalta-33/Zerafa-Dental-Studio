@@ -3,10 +3,8 @@
    heading hop softly into place and the text follows, each time the visitor
    scrolls down to it. Without this file the text is simply there. */
 (()=>{
- const blocks=[...document.querySelectorAll('.about-story .philosophy .story-width,.about-story .gentle-text,.about-story .visit-band .story-width')]
-  .filter(el=>!el.closest('template,#drawer-content'));
  const still=matchMedia('(prefers-reduced-motion: reduce)');
- if(!blocks.length||still.matches||!('IntersectionObserver' in window))return;
+ if(still.matches||!('IntersectionObserver' in window))return;
 
  /* Letters move one by one, but keep the exact places the font gives them. */
  function splitHeading(heading) {
@@ -50,7 +48,7 @@
   return n;
  }
  function prepare(block) {
-  const heading=block.querySelector('h2'), letters=splitHeading(heading);
+  const heading=block.querySelector('h2,h3'), letters=splitHeading(heading);
   block.style.setProperty('--letters',letters);
   let n=0;
   block.querySelectorAll('p:not(.eyebrow)').forEach(p=>{n=splitText(p,n)});
@@ -74,7 +72,15 @@
  const leave=new IntersectionObserver(list=>list.forEach(({isIntersecting,boundingClientRect:r,target})=>{
   if(!isIntersecting&&r.top>0&&r.width)wait(target); // back below the screen, ready for the next scroll down
  }));
- const begin=()=>blocks.forEach(block=>{prepare(block);enter.observe(block);leave.observe(block)});
- if(document.fonts&&document.fonts.status!=='loaded'){blocks.forEach(b=>b.classList.add('is-waiting'));document.fonts.ready.then(begin)}
- else begin();
+ function setup(root) {
+  const blocks=[...root.querySelectorAll('.about-story :is(.philosophy .story-width,.gentle-text,.visit-band .story-width)')].filter(el=>!el.dataset.words);
+  const begin=()=>blocks.forEach(block=>{if(block.isConnected){prepare(block);enter.observe(block);leave.observe(block)}});
+  blocks.forEach(b=>{b.dataset.words='1'});
+  if(document.fonts&&document.fonts.status!=='loaded'){blocks.forEach(b=>b.classList.add('is-waiting'));document.fonts.ready.then(begin)}
+  else begin();
+ }
+ const page=()=>{const main=document.querySelector('main');if(main)setup(main)};
+ page();
+ window.addEventListener('page:show',page);
+ window.addEventListener('about:panel',()=>setup(document.querySelector('#drawer-content')));
 })();

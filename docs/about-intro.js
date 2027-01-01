@@ -3,8 +3,12 @@
    in gentle care". The tooth is drawn live where the graphics card allows it,
    and is a still picture everywhere else. Nothing runs while it is off screen. */
 (()=>{
- const intro=document.querySelector('.about-intro');
- if(!intro)return;
+ const ready=new WeakSet();
+ // `pane` is the scrolling part of the side panel. Without it the page scrolls.
+ function setup(intro,pane=null) {
+ if(ready.has(intro))return;
+ ready.add(intro);
+ const life=new AbortController(), signal=life.signal, watchers=[];
  const get=s=>intro.querySelector(s), every=s=>[...intro.querySelectorAll(s)];
  const stage=get('.intro-stage'), name=get('.intro-name'), slot=get('.is-slot'), words=get('.intro-words');
  const photos=every('.intro-photo'), side=get('.intro-side'), foot=get('.intro-foot');
@@ -25,10 +29,11 @@
   const size=parseFloat(getComputedStyle(slot).fontSize)/parseFloat(getComputedStyle(name).fontSize);
   const inner=parseFloat(getComputedStyle(slot).paddingTop);
   box={w:s.width,h:s.height,nx:n.left-s.left,ny:n.top-s.top,nw:n.width,nh:n.height,dx:t.left-n.left,dy:t.top+inner-n.top,size,
-   travel:Math.max(1,intro.offsetHeight-stage.offsetHeight),start:intro.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(stage).top)||0)};
+   travel:Math.max(1,intro.offsetHeight-stage.offsetHeight),start:intro.getBoundingClientRect().top-(pane?pane.getBoundingClientRect().top:0)+scrolled()-(parseFloat(getComputedStyle(stage).top)||0)};
   read();
  }
- const read=()=>{if(box)aim=clamp((scrollY-box.start)/box.travel)};
+ const scrolled=()=>pane?pane.scrollTop:scrollY;
+ const read=()=>{if(box)aim=clamp((scrolled()-box.start)/box.travel)};
 
  function paint(now) {
   const p=shown, go=ease(part(p,.06,.52)), leave=ease(part(p,0,.2));
@@ -101,21 +106,28 @@
  stage.addEventListener('pointerleave',()=>{pointer.inside=false;pointer.tx=pointer.ty=0});
  pointer.px=pointer.py=0;
 
- new IntersectionObserver(([e])=>{
+ // The panel empties itself when it closes, so nothing may stay behind.
+ const end=()=>{rest();life.abort();watchers.forEach(w=>w.disconnect());painter?.free();painter=null};
+ watchers.push(new IntersectionObserver(list=>{
+  if(pane&&!intro.isConnected){end();return}
+  const e=list[list.length-1];
   seen=e.isIntersecting;
   if(seen){if(!tried&&!still.matches){tried=true;painter=drawTooth(get('canvas'),tooth)}run()}else rest();
- },{rootMargin:'80px'}).observe(intro);
- window.addEventListener('scroll',read,{passive:true});
- new ResizeObserver(()=>{measure();run()}).observe(stage);
+ },{rootMargin:'80px'}));
+ watchers[0].observe(intro);
+ (pane||window).addEventListener('scroll',read,{passive:true,signal});
+ get('.intro-down')?.addEventListener('click',()=>pane.scrollTo({top:intro.offsetHeight,behavior:still.matches?'instant':'smooth'}));
+ watchers.push(new ResizeObserver(()=>{measure();run()}));
+ watchers[1].observe(stage);
  document.fonts?.ready.then(measure);
- document.addEventListener('visibilitychange',()=>document.hidden?rest():run());
+ document.addEventListener('visibilitychange',()=>document.hidden?rest():run(),{signal});
  window.addEventListener('page:show',()=>{
   if(!intro.isConnected){rest();return}
   measure();shown=aim;run();
   // Coming back to the page plays the first entrance again.
   for(const a of name.getAnimations?.({subtree:true})||[])if(aim<.05){a.currentTime=0;a.play()}
- });
- still.addEventListener('change',()=>still.matches?location.reload():run());
+ },{signal});
+ still.addEventListener('change',()=>still.matches?location.reload():run(),{signal});
  measure();shown=aim;if(!still.matches)paint(0);
 
  /* A soft tooth made of blended spheres that slowly change shape. */
@@ -178,7 +190,7 @@ void main(){
   const r=gl.getUniformLocation(program,'r'), t=gl.getUniformLocation(program,'t'), v=gl.getUniformLocation(program,'v');
   let scale=1, slow=0, before=0, lost=false;
   canvas.addEventListener('webglcontextlost',()=>{lost=true;holder.classList.remove('has-canvas')});
-  return (time,x,y,p)=>{
+  const draw=(time,x,y,p)=>{
    if(lost)return;
    // A slower computer draws fewer points, so scrolling stays smooth.
    const gap=time-before;before=time;
@@ -191,5 +203,15 @@ void main(){
    gl.drawArrays(gl.TRIANGLES,0,3);
    holder.classList.add('has-canvas');
   };
+  draw.free=()=>gl.getExtension('WEBGL_lose_context')?.loseContext();
+  return draw;
  }
+ }
+ const open=()=>document.querySelectorAll('main .about-intro').forEach(el=>setup(el));
+ open();
+ window.addEventListener('page:show',open);
+ window.addEventListener('about:panel',()=>{
+  const intro=document.querySelector('#drawer-content .about-intro');
+  if(intro)setup(intro,intro.closest('.drawer-scroll'));
+ });
 })();
