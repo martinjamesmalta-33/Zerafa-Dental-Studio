@@ -622,16 +622,32 @@ const STAGES = [
     else goToScene(1);
   });
 
-  // Once the last message is there, one more swipe returns to the treatments. The
-  // swipe that brings the message never counts, so nobody leaves by accident.
+  // Once the last message is there, two more swipes return to the treatments. The
+  // first one only says so. The swipe that brings the message never counts.
   // A phone's address bar changes the height of the page while it slides, so
   // this looks at the film on show and not at the exact end of the page.
-  let leaving=false,arrived=0,fresh=false,pull=0,lastWheel=0,settle=0,touchY=null;
+  let leaving=false,arrived=0,fresh=false,pull=0,lastWheel=0,settle=0,touchY=null,swipes=0,counted=0;
   const atEnd=()=>position>=rests[last].from-.02&&(reduce.matches||head>=STAGES[last-1].at);
   function setPull(value){
     pull=clamp(value);
     view.style.setProperty('--pull',pull);
-    if(pull===1)leave();
+  }
+  const hintWord=hint.querySelector('span'), hintName=hintWord.textContent;
+  function countSwipes(n){
+    if(n===swipes)return;
+    swipes=n;
+    const again=(matchMedia('(pointer:coarse)').matches?'Swipe':'Scroll')+' again';
+    hintWord.textContent=n?again:hintName;
+  }
+  function swiped(){
+    if(leaving)return;
+    counted=performance.now();
+    if(swipes){leave();return}
+    countSwipes(1);
+    // A small lift answers the first swipe.
+    setPull(.5);
+    clearTimeout(settle);
+    settle=setTimeout(()=>{if(!leaving)setPull(0)},170);
   }
   function leave(){
     if(leaving)return;
@@ -644,8 +660,9 @@ const STAGES = [
     try{sessionStorage.setItem('film-left',Date.now())}catch{}
     setTimeout(()=>back.click(),230);
   }
+  let turned=0,again=false;
   function checkEnd(){
-    if(!atEnd()){arrived=0;fresh=false;if(pull)setPull(0)}
+    if(!atEnd()){arrived=0;fresh=false;countSwipes(0);if(pull)setPull(0)}
     else if(!arrived)arrived=performance.now();
   }
   window.addEventListener('wheel',e=>{
@@ -659,30 +676,38 @@ const STAGES = [
     // wheel that is clearly still being turned.
     if(!fresh)fresh=now-arrived>350&&gap>280 || now-arrived>900&&amount>=50;
     if(!fresh)return;
-    // One clear turn of a mouse wheel, or one trackpad swipe, is enough.
-    clearTimeout(settle);
-    settle=setTimeout(()=>{if(!leaving)setPull(0)},500);
-    setPull(pull+amount/100);
+    // One clear turn of a mouse wheel, or one trackpad swipe, counts as one. The
+    // next needs a short pause, or a wheel that is still being turned.
+    if(swipes&&!again){
+      again=gap>180&&now-counted>200 || now-counted>650&&amount>=50;
+      if(!again)return;
+    }
+    turned=(gap>500?0:turned)+amount;
+    if(turned>=90){turned=0;again=false;swiped()}
   },{passive:true});
   window.addEventListener('touchstart',e=>{
     checkEnd();
     touchY=e.touches.length===1&&arrived&&performance.now()-arrived>200 ? e.touches[0].clientY : null;
   },{passive:true});
   window.addEventListener('touchmove',e=>{
-    if(touchY!==null&&e.touches.length===1)setPull((touchY-e.touches[0].clientY-8)/72);
+    if(touchY===null||e.touches.length!==1)return;
+    const moved=clamp((touchY-e.touches[0].clientY-8)/72);
+    setPull(swipes?moved:moved/2);
+    if(swipes&&moved===1)swiped();
   },{passive:true});
   for(const name of ['touchend','touchcancel'])window.addEventListener(name,()=>{
+    const enough=touchY!==null&&pull>(swipes?.3:.15);
     touchY=null;
     // A short flick is enough.
-    if(pull>.3)leave();
-    if(!leaving)setPull(0);
+    if(enough)swiped();
+    else if(!leaving)setPull(0);
   },{passive:true});
   document.addEventListener('keydown',e=>{
     if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest?.('button'))return;
     checkEnd();
-    if(['ArrowDown','PageDown',' '].includes(e.key)&&arrived&&performance.now()-arrived>350)leave();
+    if(['ArrowDown','PageDown',' '].includes(e.key)&&arrived&&performance.now()-arrived>350)swiped();
   });
-  window.addEventListener('pageshow',()=>{leaving=false;view.classList.remove('leaving');arrived=0;fresh=false;setPull(0);checkEnd()});
+  window.addEventListener('pageshow',()=>{leaving=false;view.classList.remove('leaving');arrived=0;fresh=false;countSwipes(0);setPull(0);checkEnd()});
 
   // The page scrolls natively and the view is held by CSS sticky positioning,
   // so nothing here can delay or interrupt a gesture.
